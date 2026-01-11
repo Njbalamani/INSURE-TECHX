@@ -705,7 +705,7 @@ Add these as repository secrets in **GitHub → Settings → Secrets and variabl
 | `CORS_ALLOWED_ORIGINS` | Yes | Public frontend origin(s) |
 | `GH_TOKEN` | No | GitHub token only if the repository is private |
 
-The workflow validates the required secrets **before** calling `appleboy/ssh-action`. If `VPS_HOST` is empty it stops with a specific error; other missing required secrets are listed by name, so the SSH action is never called with an empty host. Secret values are never printed. When configured, it clones or updates the repository on the server, writes the runtime `.env` inside `Insure-TechX/`, and runs Docker Compose with `--build`.
+The workflow validates the required secrets **before** calling `appleboy/ssh-action`. If any are missing, preflight emits a warning and the deployment job is skipped, so the SSH action is never called with an empty host. Secret values are never printed. Once configured, it clones or updates the repository on the server, writes the runtime `.env` inside `Insure-TechX/`, and runs Docker Compose with `--build`.
 
 > The app lives in the `Insure-TechX/` folder of the repository; workflows and Docker commands use that path.
 
@@ -794,7 +794,7 @@ INSURE-TECHX/
 
 | Problem | Resolution |
 | --- | --- |
-| Deploy fails with `missing server host` | Add the required `VPS_HOST`, `VPS_USERNAME`, and `VPS_SSH_PRIVATE_KEY` repository secrets. `VPS_PORT` is optional and defaults to `22`. |
+| Deploy is skipped with `VPS_HOST is not configured` | Add the required `VPS_HOST`, `VPS_USERNAME`, and `VPS_SSH_PRIVATE_KEY` repository secrets, then rerun the workflow. `VPS_PORT` is optional and defaults to `22`. |
 | Backend fails to start in Docker | Check `DB_PASSWORD`, `DB_HOST`, and `docker compose ... logs backend`. Ensure PostgreSQL is healthy. |
 | `JWT_SECRET` is too short | Use a random secret of at least 32 bytes. |
 | Frontend loads but API calls fail | Confirm backend is running on `8080` and Nginx proxies `/api` to `backend:8080`. |
