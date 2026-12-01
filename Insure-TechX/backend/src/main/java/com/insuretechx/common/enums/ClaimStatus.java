@@ -1,0 +1,6 @@
+package com.insuretechx.common.enums;
+
+public enum ClaimStatus {
+    SUBMITTED, REGISTERED, UNDER_INVESTIGATION, PENDING_DOCUMENTS, UNDER_REVIEW,
+    APPROVED, REJECTED, SETTLED, CLOSED
+}
