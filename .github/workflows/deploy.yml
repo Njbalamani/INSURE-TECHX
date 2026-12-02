@@ -16,6 +16,7 @@ jobs:
   preflight:
     name: Validate deployment configuration
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Check required repository secrets
         env:

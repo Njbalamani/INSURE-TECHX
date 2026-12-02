@@ -691,7 +691,7 @@ curl -fsS http://localhost:8080/actuator/health
 
 The workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) deploys on pushes to `main` or `master`, or manually from the Actions tab.
 
-Add these repository secrets in **GitHub → Settings → Secrets and variables → Actions**:
+Add these as repository secrets in **GitHub → Settings → Secrets and variables → Actions**, or as secrets on the `production` environment. The preflight job uses the `production` environment so both repository and environment secrets work:
 
 | Secret | Required | Purpose |
 | --- | --- | --- |
