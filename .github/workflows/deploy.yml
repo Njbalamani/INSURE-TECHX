@@ -40,8 +40,8 @@ jobs:
           done
 
           if [ -n "$missing" ]; then
-            echo "::error::Missing required repository secrets:$missing"
-            echo "Add them under GitHub -> Settings -> Secrets and variables -> Actions -> New repository secret."
+            echo "::error::Missing required deployment secrets:$missing"
+            echo "Add them as repository secrets or as production environment secrets."
             exit 1
           fi
 
