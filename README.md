@@ -695,17 +695,17 @@ Add these as repository secrets in **GitHub → Settings → Secrets and variabl
 
 | Secret | Required | Purpose |
 | --- | --- | --- |
-| `SERVER_HOST` | Yes | VPS hostname or IP address |
-| `SERVER_USERNAME` | Yes | SSH username |
-| `SERVER_SSH_KEY` | Yes | Private SSH key with deploy access |
-| `SERVER_PORT` | No | SSH port; defaults to `22` |
-| `SERVER_DEPLOY_PATH` | No | Deployment directory; defaults to `/opt/insuretechx` |
+| `VPS_HOST` | Yes | VPS public IP address or hostname |
+| `VPS_USERNAME` | Yes | SSH login username |
+| `VPS_SSH_PRIVATE_KEY` | Yes | Full SSH private key with deploy access (not the `.pub` file) |
+| `VPS_PORT` | No | SSH port; defaults to `22` |
+| `VPS_DEPLOY_PATH` | No | Deployment directory; defaults to `/opt/insuretechx` |
 | `JWT_SECRET` | Yes | Production JWT secret |
 | `DB_PASSWORD` | Yes | PostgreSQL password |
 | `CORS_ALLOWED_ORIGINS` | Yes | Public frontend origin(s) |
 | `GH_TOKEN` | No | GitHub token only if the repository is private |
 
-The workflow validates the required secrets **before** calling `appleboy/ssh-action`. If any required secret is missing, the preflight job fails with an explicit `::error::` listing the missing names, so the SSH action is never called with an empty host. Secret values are never printed. When configured, it clones or updates the repository on the server, writes the runtime `.env` inside `Insure-TechX/`, and runs Docker Compose with `--build`.
+The workflow validates the required secrets **before** calling `appleboy/ssh-action`. If `VPS_HOST` is empty it stops with a specific error; other missing required secrets are listed by name, so the SSH action is never called with an empty host. Secret values are never printed. When configured, it clones or updates the repository on the server, writes the runtime `.env` inside `Insure-TechX/`, and runs Docker Compose with `--build`.
 
 > The app lives in the `Insure-TechX/` folder of the repository; workflows and Docker commands use that path.
 
@@ -794,7 +794,7 @@ INSURE-TECHX/
 
 | Problem | Resolution |
 | --- | --- |
-| Deploy fails with `missing server host` | Add the required `SERVER_HOST`, `SERVER_USERNAME`, and `SERVER_SSH_KEY` repository secrets. `SERVER_PORT` is optional and defaults to `22`. |
+| Deploy fails with `missing server host` | Add the required `VPS_HOST`, `VPS_USERNAME`, and `VPS_SSH_PRIVATE_KEY` repository secrets. `VPS_PORT` is optional and defaults to `22`. |
 | Backend fails to start in Docker | Check `DB_PASSWORD`, `DB_HOST`, and `docker compose ... logs backend`. Ensure PostgreSQL is healthy. |
 | `JWT_SECRET` is too short | Use a random secret of at least 32 bytes. |
 | Frontend loads but API calls fail | Confirm backend is running on `8080` and Nginx proxies `/api` to `backend:8080`. |
