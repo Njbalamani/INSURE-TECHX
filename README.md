@@ -693,18 +693,19 @@ The workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) depl
 
 Add these repository secrets in **GitHub → Settings → Secrets and variables → Actions**:
 
-| Secret | Purpose |
-| --- | --- |
-| `VPS_HOST` | Server hostname or IP |
-| `VPS_USER` | SSH username |
-| `VPS_SSH_KEY` | Private SSH key with deploy access |
-| `VPS_DEPLOY_PATH` | Deployment directory, for example `/opt/insuretechx` |
-| `JWT_SECRET` | Production JWT secret |
-| `DB_PASSWORD` | PostgreSQL password |
-| `CORS_ALLOWED_ORIGINS` | Public frontend origin(s) |
-| `GH_TOKEN` | Optional: GitHub token if the repository is private |
+| Secret | Required | Purpose |
+| --- | --- | --- |
+| `SERVER_HOST` | Yes | VPS hostname or IP address |
+| `SERVER_USERNAME` | Yes | SSH username |
+| `SERVER_SSH_KEY` | Yes | Private SSH key with deploy access |
+| `SERVER_PORT` | No | SSH port; defaults to `22` |
+| `SERVER_DEPLOY_PATH` | No | Deployment directory; defaults to `/opt/insuretechx` |
+| `JWT_SECRET` | Yes | Production JWT secret |
+| `DB_PASSWORD` | Yes | PostgreSQL password |
+| `CORS_ALLOWED_ORIGINS` | Yes | Public frontend origin(s) |
+| `GH_TOKEN` | No | GitHub token only if the repository is private |
 
-The workflow validates the required secrets first. If any are missing it skips deployment with a warning instead of failing the SSH action. When configured, it clones or updates the repository on the server, writes the runtime `.env` inside `Insure-TechX/`, and runs Docker Compose with `--build`.
+The workflow validates the required secrets **before** calling `appleboy/ssh-action`. If any required secret is missing, the preflight job fails with an explicit `::error::` listing the missing names, so the SSH action is never called with an empty host. Secret values are never printed. When configured, it clones or updates the repository on the server, writes the runtime `.env` inside `Insure-TechX/`, and runs Docker Compose with `--build`.
 
 > The app lives in the `Insure-TechX/` folder of the repository; workflows and Docker commands use that path.
 
@@ -793,7 +794,7 @@ INSURE-TECHX/
 
 | Problem | Resolution |
 | --- | --- |
-| Deploy fails with `missing server host` | Add the required `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, and `VPS_DEPLOY_PATH` repository secrets, then re-run the workflow. |
+| Deploy fails with `missing server host` | Add the required `SERVER_HOST`, `SERVER_USERNAME`, and `SERVER_SSH_KEY` repository secrets. `SERVER_PORT` is optional and defaults to `22`. |
 | Backend fails to start in Docker | Check `DB_PASSWORD`, `DB_HOST`, and `docker compose ... logs backend`. Ensure PostgreSQL is healthy. |
 | `JWT_SECRET` is too short | Use a random secret of at least 32 bytes. |
 | Frontend loads but API calls fail | Confirm backend is running on `8080` and Nginx proxies `/api` to `backend:8080`. |
